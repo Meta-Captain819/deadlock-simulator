@@ -1,0 +1,263 @@
+{
+  "generated": "2026-11-30T14:33:09.593Z",
+  "results": [
+    {
+      "id": "T01",
+      "title": "Classic circular wait, 2 processes, single-instance",
+      "category": "Detection",
+      "expected": "Deadlock {P1, P2}; cycle P1→R2→P2→R1→P1",
+      "actual": "Deadlock {P1,P2}; cycle=true; single-instance=true",
+      "pass": true,
+      "ms": 1.24
+    },
+    {
+      "id": "T02",
+      "title": "Dining philosophers, 5 philosophers / 5 forks",
+      "category": "Detection",
+      "expected": "All 5 philosophers deadlocked",
+      "actual": "Deadlock {Phil0,Phil1,Phil2,Phil3,Phil4}",
+      "pass": true,
+      "ms": 0.79
+    },
+    {
+      "id": "T03",
+      "title": "Cycle with multi-instance resources (no deadlock)",
+      "category": "Detection",
+      "expected": "Cycle present, no deadlock; all processes can finish",
+      "actual": "cycle=true; deadlocked={}; order P2→P4→P1→P3",
+      "pass": true,
+      "ms": 0.58
+    },
+    {
+      "id": "T04",
+      "title": "Multi-instance deadlock (R1, R2 with 2 instances)",
+      "category": "Detection",
+      "expected": "Deadlock {P1, P2, P3}",
+      "actual": "Deadlock {P1,P2,P3}",
+      "pass": true,
+      "ms": 0.24
+    },
+    {
+      "id": "T05",
+      "title": "Silberschatz detection example before extra request",
+      "category": "Detection",
+      "expected": "No deadlock; every process can finish",
+      "actual": "deadlocked={}; order P0→P2→P3→P4→P1",
+      "pass": true,
+      "ms": 0.5
+    },
+    {
+      "id": "T06",
+      "title": "Silberschatz detection example after P2 requests one more C",
+      "category": "Detection",
+      "expected": "Deadlock {P1, P2, P3, P4}; only P0 finishes",
+      "actual": "Deadlock {P1,P2,P3,P4}; finished P0",
+      "pass": true,
+      "ms": 0.98
+    },
+    {
+      "id": "T07",
+      "title": "Waiting chain with no cycle",
+      "category": "Detection",
+      "expected": "No deadlock; order P3→P2→P1",
+      "actual": "cycle=false; deadlocked={}; order P3→P2→P1",
+      "pass": true,
+      "ms": 0.18
+    },
+    {
+      "id": "T08",
+      "title": "Safety algorithm on the textbook state (A=10,B=5,C=7)",
+      "category": "Banker's",
+      "expected": "SAFE, sequence ⟨P1, P3, P4, P0, P2⟩",
+      "actual": "SAFE, ⟨P1, P3, P4, P0, P2⟩",
+      "pass": true,
+      "ms": 0.86
+    },
+    {
+      "id": "T09",
+      "title": "P1 requests (1,0,2)",
+      "category": "Banker's",
+      "expected": "Granted; new state safe",
+      "actual": "GRANTED P1 A×1, C×2. Safe sequence after grant: P1 → P3 → P4 → P0 → P2",
+      "pass": true,
+      "ms": 0.76
+    },
+    {
+      "id": "T10",
+      "title": "Then P4 requests (3,3,0)",
+      "category": "Banker's",
+      "expected": "Must wait: exceeds Available (2,3,0)",
+      "actual": "wait-unavailable: Request (3, 3, 0) exceeds Available (2, 3, 0)",
+      "pass": true,
+      "ms": 0.06
+    },
+    {
+      "id": "T11",
+      "title": "Then P0 requests (0,2,0)",
+      "category": "Banker's",
+      "expected": "Must wait: resources free but resulting state unsafe",
+      "actual": "wait-unsafe: Granting would leave the system unsafe (P0, P1, P2, P3, P4 could not finish)",
+      "pass": true,
+      "ms": 0.06
+    },
+    {
+      "id": "T12",
+      "title": "Request beyond declared maximum (P3 asks for 3 A)",
+      "category": "Banker's",
+      "expected": "Rejected as an error (exceeds need)",
+      "actual": "error: Request (3, 0, 0) exceeds P3's remaining need (0, 1, 1)",
+      "pass": true,
+      "ms": 0.26
+    },
+    {
+      "id": "T13",
+      "title": "Detection mode: P1←R1, P2←R2, P1 asks R2, P2 asks R1",
+      "category": "Simulation",
+      "expected": "Both requests block → deadlock detected",
+      "actual": "P1 BLOCKS waiting for R2×1; P2 BLOCKS waiting for R1×1 → deadlock {P1,P2}",
+      "pass": true,
+      "ms": 0.3
+    },
+    {
+      "id": "T14",
+      "title": "Same request sequence in Avoidance (Banker's) mode",
+      "category": "Simulation",
+      "expected": "P2's request for R2 is deferred (unsafe); no deadlock; both finish",
+      "actual": "P2 waits (unsafe); deadlocks=0; P2 got R2 after P1 finished=true; all finished=true",
+      "pass": true,
+      "ms": 0.62
+    },
+    {
+      "id": "T15",
+      "title": "Release wakes waiting processes in FIFO order",
+      "category": "Simulation",
+      "expected": "P2 (waited first) is granted before P3",
+      "actual": "after release: R held by P2; P3 waiting=true",
+      "pass": true,
+      "ms": 0.33
+    },
+    {
+      "id": "T16",
+      "title": "Invalid operations are rejected",
+      "category": "Validation",
+      "expected": "Over-request, over-release and request-while-blocked all refused",
+      "actual": "over-request ok=false, over-release ok=false, blocked-request ok=false, instances<allocated ok=false",
+      "pass": true,
+      "ms": 0.16
+    },
+    {
+      "id": "T17",
+      "title": "Every “resolves” suggestion actually removes the deadlock",
+      "category": "Recovery",
+      "expected": "100% of resolving suggestions verified on all deadlocked presets",
+      "actual": "34/34 verified. two-proc: best = Preempt R1×1 from P1; philosophers: best = Preempt Fork0×1 from Phil0; multi-deadlock: best = Preempt R2×1 from P1; detection-textbook: best = Preempt A×1 from P1",
+      "pass": true,
+      "ms": 4.62
+    },
+    {
+      "id": "T18",
+      "title": "Dining philosophers: preempt one fork",
+      "category": "Recovery",
+      "expected": "Deadlock resolved, then all philosophers can eat and finish",
+      "actual": "applied “Preempt Fork0×1 from Phil0”; finished 5/5, terminated 0",
+      "pass": true,
+      "ms": 0.97
+    },
+    {
+      "id": "T19",
+      "title": "Detection example: minimum-cost recovery",
+      "category": "Recovery",
+      "expected": "Cheapest resolving action preempts instead of killing",
+      "actual": "best: Preempt A×1 from P1 (cost 1); 11 options",
+      "pass": true,
+      "ms": 0.54
+    },
+    {
+      "id": "T20",
+      "title": "Detection vs. independent random-order reduction (3,000 random graphs)",
+      "category": "Property",
+      "expected": "Identical deadlocked sets in every case",
+      "actual": "3000/3000 agree (426 graphs contained a deadlock)",
+      "pass": true,
+      "ms": 578.96
+    },
+    {
+      "id": "T21",
+      "title": "Cycle theorems on 3,000 random graphs",
+      "category": "Property",
+      "expected": "No cycle ⇒ no deadlock; single-instance: cycle ⇔ deadlock",
+      "actual": "violations: no-cycle rule 0, single-instance rule 0 (1530 single-instance graphs)",
+      "pass": true,
+      "ms": 504.14
+    },
+    {
+      "id": "T22",
+      "title": "Safe sequences are executable (3,000 random states)",
+      "category": "Property",
+      "expected": "Every reported safe sequence can run to completion claiming full Max",
+      "actual": "1689 safe states checked, 0 invalid sequences",
+      "pass": true,
+      "ms": 447.7
+    },
+    {
+      "id": "T23",
+      "title": "Banker's never grants into an unsafe state (random request streams)",
+      "category": "Property",
+      "expected": "0 unsafe states reached over 500 runs × 40 requests",
+      "actual": "3482 grants, 3032 deferred, 0 unsafe states",
+      "pass": true,
+      "ms": 437.81
+    },
+    {
+      "id": "T24",
+      "title": "Detection + safety on 500 processes / 125 resources",
+      "category": "Performance",
+      "expected": "Under 100 ms (interactive)",
+      "actual": "detection 30.44 ms, cycles 6.25 ms, safety 18.67 ms",
+      "pass": true,
+      "ms": 0.12
+    }
+  ],
+  "perf": [
+    {
+      "processes": 10,
+      "resources": 3,
+      "detectMs": 0.02,
+      "cycleMs": 0.03,
+      "safetyMs": 0.01,
+      "recoveryMs": 0.03
+    },
+    {
+      "processes": 50,
+      "resources": 12,
+      "detectMs": 0.14,
+      "cycleMs": 0.14,
+      "safetyMs": 0.11,
+      "recoveryMs": 0.15
+    },
+    {
+      "processes": 100,
+      "resources": 25,
+      "detectMs": 0.87,
+      "cycleMs": 0.26,
+      "safetyMs": 0.8,
+      "recoveryMs": 1.3
+    },
+    {
+      "processes": 250,
+      "resources": 62,
+      "detectMs": 3.89,
+      "cycleMs": 1.32,
+      "safetyMs": 4.37,
+      "recoveryMs": -1
+    },
+    {
+      "processes": 500,
+      "resources": 125,
+      "detectMs": 30.44,
+      "cycleMs": 6.25,
+      "safetyMs": 18.67,
+      "recoveryMs": -1
+    }
+  ]
+}
